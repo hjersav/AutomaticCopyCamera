@@ -1,0 +1,9 @@
+{
+  "signal": "https://signal.example.net",
+  "key": "replace-with-first-random-key",
+  "invite_key": "replace-with-third-random-key",
+  "stun": "stun:turn.example.net:3478",
+  "turn": "turn:turn.example.net:3478?transport=tcp",
+  "user": "acc",
+  "password": "replace-with-second-random-key"
+}

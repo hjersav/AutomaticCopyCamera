@@ -1,0 +1,9 @@
+aiohttp>=3.12,<4
+aiortc>=1.14,<2
+cryptography>=44
+dbus-next==0.2.3
+Pillow>=11
+psutil>=6
+PySide6-Essentials>=6.8,<7
+qrcode>=8,<9
+zeroconf>=0.147,<1

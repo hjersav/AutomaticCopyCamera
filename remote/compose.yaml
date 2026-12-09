@@ -1,0 +1,49 @@
+services:
+  signaling:
+    build: .
+    environment:
+      ACC_SIGNAL_KEY: ${ACC_SIGNAL_KEY:?Set ACC_SIGNAL_KEY}
+      ACC_INVITE_KEY: ${ACC_INVITE_KEY:?Set the separate ACC_INVITE_KEY}
+    restart: unless-stopped
+  https:
+    image: caddy:2
+    environment:
+      ACC_SIGNAL_HOST: ${ACC_SIGNAL_HOST:?Set the public signaling hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+  turn:
+    image: coturn/coturn:4.19.2-r0
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      - --fingerprint
+      - --lt-cred-mech
+      - --realm=${ACC_TURN_HOST:?Set the TURN hostname}
+      - --user=${ACC_TURN_USER:?Set ACC_TURN_USER}:${ACC_TURN_PASSWORD:?Set ACC_TURN_PASSWORD}
+      - --external-ip=${ACC_TURN_IP:?Set the public TURN IPv4 address}
+      - --min-port=49160
+      - --max-port=49200
+      - --user-quota=8
+      - --total-quota=16
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=::1-::1
+      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:
